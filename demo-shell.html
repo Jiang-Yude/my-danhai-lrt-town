@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>淡海輕軌 導覽小鎮 Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #f3d9ae; }
+  body { font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .st-label {
+    position: absolute; transform: translate(-50%, -130%);
+    background: rgba(226, 106, 90, 0.92); color: #fff;
+    font-size: 11px; letter-spacing: .04em; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(80,30,10,0.25);
+  }
+  .st-label small { opacity: .75; margin-left: 4px; font-size: 9px; }
+
+  .panel {
+    position: fixed; top: 24px; left: 24px;
+    background: rgba(28, 31, 36, 0.88);
+    border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  .route-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 999px;
+    border: 2px solid var(--c); cursor: pointer;
+    transition: background .2s, transform .15s;
+    user-select: none;
+  }
+  .route-pill:hover { transform: translateX(2px); }
+  .route-pill.active { background: rgba(255,255,255,0.12); }
+  .route-pill .dot-ico { width: 12px; height: 12px; background: var(--c); transform: rotate(45deg); border-radius: 2px; flex-shrink: 0; }
+  .route-pill .dash { flex: 1; border-top: 2.5px dashed var(--c); opacity: .8; min-width: 60px; }
+  .route-pill .name { color: #e8eae6; font-size: 13px; letter-spacing: .06em; white-space: nowrap; }
+  .pill-green { --c: #4cd97b; }
+  .pill-blue  { --c: #58b7ff; }
+  .time-row { display: flex; gap: 6px; }
+  .time-btn {
+    flex: 1; padding: 7px 0; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #cfd3cc;
+    font-size: 12px; letter-spacing: .05em; text-align: center;
+    user-select: none; transition: background .2s;
+  }
+  .time-btn:hover { background: rgba(255,255,255,0.16); }
+  .time-btn.active { background: #c9924a; color: #1d1a14; }
+  .view-btn {
+    padding: 9px 14px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #e8eae6;
+    font-size: 13px; letter-spacing: .08em; text-align: center;
+    user-select: none; transition: background .2s;
+  }
+  .view-btn:hover { background: rgba(255,255,255,0.16); }
+  .view-btn.active { background: #c9924a; color: #1d1a14; }
+  .panel .src-note { color: #8d928b; font-size: 10.5px; letter-spacing: .04em; text-align: center; }
+
+  .badge {
+    position: fixed; top: 24px; right: 24px;
+    background: rgba(28,31,36,0.88); color: #cfd3cc;
+    font-size: 13px; letter-spacing: .12em;
+    padding: 10px 18px; border-radius: 999px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    z-index: 5;
+  }
+  .badge .live { color: #4cd97b; margin-right: 8px; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  .title-card {
+    position: fixed; left: 24px; bottom: 30px;
+    background: rgba(28,31,36,0.86); color: #eef0ec;
+    border-radius: 16px; padding: 18px 22px; max-width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  .title-card h1 { font-size: 20px; letter-spacing: .04em; margin-bottom: 6px; }
+  .title-card h1 span { color: #f0b35e; }
+  .title-card p { font-size: 13px; line-height: 1.7; color: #b9bdb6; }
+
+  .progress {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+    background: rgba(28,31,36,0.88);
+    border-radius: 999px; padding: 12px 24px;
+    display: flex; align-items: center; gap: 0;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    z-index: 5;
+  }
+  .dot {
+    width: 10px; height: 10px; transform: rotate(45deg);
+    border: 2px solid #4cd97b; border-radius: 2px;
+    background: transparent; transition: background .3s;
+  }
+  .dot.on { background: #4cd97b; }
+  .bar { width: 42px; border-top: 2px solid rgba(76,217,123,0.4); }
+
+  .hint {
+    position: fixed; right: 24px; bottom: 32px;
+    color: #776f5e; font-size: 12px; letter-spacing: .08em;
+    background: rgba(243,217,174,0.75); padding: 8px 14px; border-radius: 999px;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="labels"></div>
+
+<div class="panel">
+  <div class="route-pill pill-green active" data-route="green"><span class="dot-ico"></span><span class="dash"></span><span class="name">綠山線 V01 崁頂方向</span></div>
+  <div class="route-pill pill-blue" data-route="blue"><span class="dot-ico"></span><span class="dash"></span><span class="name">藍海線 漁人碼頭方向</span></div>
+  <div class="time-row">
+    <div class="time-btn" data-time="morning">清晨</div>
+    <div class="time-btn" data-time="day">白天</div>
+    <div class="time-btn active" data-time="dusk">黃昏</div>
+    <div class="time-btn" data-time="night">夜晚</div>
+  </div>
+  <div class="view-btn" id="viewToggle">⬒ 俯瞰全圖</div>
+  <div class="src-note">路網資料：淡海輕軌一期通車路段</div>
+</div>
+
+<div class="badge"><span class="live">●</span>淡海旅學 DEMO</div>
+
+<div class="title-card">
+  <h1>淡海輕軌<span>導覽小鎮</span></h1>
+  <p>真實路網與站點的 3D 互動導覽。拖曳旋轉視角、滾輪縮放、切換路線看列車換線行駛，或按俯瞰全圖一眼看完整條淡海輕軌。</p>
+</div>
+
+<div class="progress">
+  <div class="dot on"></div><div class="bar"></div>
+  <div class="dot"></div><div class="bar"></div>
+  <div class="dot"></div><div class="bar"></div>
+  <div class="dot"></div><div class="bar"></div>
+  <div class="dot"></div><div class="bar"></div>
+  <div class="dot"></div>
+</div>
+
+<div class="hint">拖曳 旋轉 ｜ 滾輪 縮放 ｜ 點路線 換線</div>
+
+<script type="module">
+/*__THREE__*/
+/*__APP__*/
+</script>
+</body>
+</html>
