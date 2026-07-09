@@ -6,7 +6,7 @@
 <title>淡海輕軌 導覽小鎮 Demo</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; background: #f3d9ae; }
+  html, body { height: 100%; overflow: hidden; background: #d8e9f2; }
   body { font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif; }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -16,8 +16,35 @@
     font-size: 11px; letter-spacing: .04em; white-space: nowrap;
     padding: 3px 8px; border-radius: 6px;
     box-shadow: 0 2px 8px rgba(80,30,10,0.25);
+    pointer-events: auto; cursor: pointer;
   }
+  .st-label:hover { background: rgba(200, 80, 64, 0.95); }
   .st-label small { opacity: .75; margin-left: 4px; font-size: 9px; }
+  .st-label em { font-style: normal; margin-left: 6px; font-size: 9px; opacity: .9; }
+
+  #memCard {
+    position: fixed; top: 24px; right: 24px; width: 300px;
+    background: rgba(28,31,36,0.92); color: #eef0ec;
+    border-radius: 16px; padding: 18px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    backdrop-filter: blur(8px);
+    display: none; z-index: 8;
+  }
+  #memCard.open { display: block; }
+  #memCard .mc-close {
+    position: absolute; top: 10px; right: 14px; cursor: pointer;
+    color: #9aa39b; font-size: 18px; line-height: 1;
+  }
+  #memCard .mc-title { font-size: 17px; margin-bottom: 4px; }
+  #memCard .mc-event {
+    display: inline-block; font-size: 11px; color: #f0b35e;
+    border: 1px solid rgba(240,179,94,.5); border-radius: 999px;
+    padding: 2px 10px; margin-bottom: 10px;
+  }
+  #memCard .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  #memCard .mc-grid img { width: 100%; border-radius: 8px; display: block; }
+  #memCard .mc-narrative { font-size: 12px; line-height: 1.7; color: #c8ccc4; }
+  #memCard .mc-note { font-size: 10.5px; color: #8d928b; margin-top: 10px; line-height: 1.6; }
 
   .panel {
     position: fixed; top: 24px; left: 24px;
@@ -103,7 +130,7 @@
   .hint {
     position: fixed; right: 24px; bottom: 32px;
     color: #776f5e; font-size: 12px; letter-spacing: .08em;
-    background: rgba(243,217,174,0.75); padding: 8px 14px; border-radius: 999px;
+    background: rgba(216,233,242,0.8); padding: 8px 14px; border-radius: 999px;
     z-index: 5;
   }
 </style>
@@ -115,21 +142,24 @@
 <div class="panel">
   <div class="route-pill pill-green active" data-route="green"><span class="dot-ico"></span><span class="dash"></span><span class="name">綠山線 V01 崁頂方向</span></div>
   <div class="route-pill pill-blue" data-route="blue"><span class="dot-ico"></span><span class="dash"></span><span class="name">藍海線 漁人碼頭方向</span></div>
-  <div class="time-row">
-    <div class="time-btn" data-time="morning">清晨</div>
-    <div class="time-btn" data-time="day">白天</div>
-    <div class="time-btn active" data-time="dusk">黃昏</div>
-    <div class="time-btn" data-time="night">夜晚</div>
-  </div>
   <div class="view-btn" id="viewToggle">⬒ 俯瞰全圖</div>
   <div class="src-note">路網資料：淡海輕軌一期通車路段</div>
 </div>
 
 <div class="badge"><span class="live">●</span>淡海旅學 DEMO</div>
 
+<div id="memCard">
+  <div class="mc-close">✕</div>
+  <div class="mc-title"></div>
+  <div class="mc-event"></div>
+  <div class="mc-grid"></div>
+  <div class="mc-narrative"></div>
+  <div class="mc-note">以上為示意內容。正式版：走讀活動的照片依 GPS 自動落點到對應車站，AI 敘事作品一併收進地圖，成為可回訪的走讀記憶。</div>
+</div>
+
 <div class="title-card">
   <h1>淡海輕軌<span>導覽小鎮</span></h1>
-  <p>真實路網與站點的 3D 互動導覽。拖曳旋轉視角、滾輪縮放、切換路線看列車換線行駛，或按俯瞰全圖一眼看完整條淡海輕軌。</p>
+  <p>真實路網與站點的 3D 互動走讀地圖。點站名看走讀照片與 AI 敘事、切換路線看列車換線行駛、拖曳旋轉、滾輪縮放、俯瞰全圖。走讀活動拍的照片會依定位自動落到對應車站，把每一場活動累積成地圖上的記憶。</p>
 </div>
 
 <div class="progress">
@@ -141,7 +171,7 @@
   <div class="dot"></div>
 </div>
 
-<div class="hint">拖曳 旋轉 ｜ 滾輪 縮放 ｜ 點路線 換線</div>
+<div class="hint">點站名 看照片 ｜ 拖曳 旋轉 ｜ 滾輪 縮放</div>
 
 <script type="module">
 /*__THREE__*/
